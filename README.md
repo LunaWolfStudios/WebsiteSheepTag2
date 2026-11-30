@@ -130,7 +130,7 @@ The [guide pages](https://www.sheeptag2.com/guides) cover farms, sheep, wolves, 
 | Bluesky | https://bsky.app/profile/lunawolfstudios.bsky.social |
 | Facebook | https://facebook.com/sheeptag2 |
 | Instagram | https://instagram.com/sheeptag2 |
-| YouTube | https://www.youtube.com/channel/UCzw57oNyk0mCeVSoi-UCUBQ |
+| YouTube | https://www.youtube.com/@sheeptag2 |
 | Twitch | https://twitch.tv/directory/game/Sheep%20Tag%202 |
 | IndieDB | https://www.indiedb.com/games/sheep-tag-2 |
 

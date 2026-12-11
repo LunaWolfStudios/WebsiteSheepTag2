@@ -139,6 +139,12 @@ export const VIDEOS: Array<{ id: string; title: string }> = [
 export const COVERAGE: Array<{ outlet: string; title: string; url: string; note: string }> = [
   {
     outlet: "WTii (YouTube)",
+    title: "Sheep Tag 2 - tutorial & gameplay",
+    url: "https://www.youtube.com/watch?v=0TPQsiTHr6Q",
+    note: "WTii returns to play the latest beta build, starting with the tutorial and then playing a few rounds.",
+  },
+  {
+    outlet: "WTii (YouTube)",
     title: "Sheep Tag 2 - interview & gameplay showcase",
     url: "https://www.youtube.com/watch?v=ZGcLcwCXzj0",
     note: "Warcraft III YouTuber WTii interviews Jeff about the history of Sheep Tag and the making of Sheep Tag 2.",

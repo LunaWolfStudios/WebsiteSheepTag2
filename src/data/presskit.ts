@@ -209,6 +209,7 @@ export const SOCIALS: Array<{ label: string; url: string }> = [
   { label: "Bluesky", url: LINKS.bluesky },
   { label: "Facebook", url: LINKS.facebook },
   { label: "Instagram", url: LINKS.instagram },
+  { label: "TikTok", url: LINKS.tiktok },
   { label: "YouTube", url: LINKS.youtube },
   { label: "Twitch", url: LINKS.twitch },
   { label: "IndieDB", url: LINKS.indiedb },

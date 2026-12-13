@@ -13,6 +13,7 @@ export const LINKS = {
   bluesky: "https://bsky.app/profile/lunawolfstudios.bsky.social",
   facebook: "https://www.facebook.com/LunaWolfStudio/",
   instagram: "https://instagram.com/sheeptag2",
+  tiktok: "https://www.tiktok.com/@sheeptag2",
   youtube: "https://www.youtube.com/@sheeptag2",
   twitch: "https://twitch.tv/directory/game/Sheep%20Tag%202",
   indiedb: "https://www.indiedb.com/games/sheep-tag-2",

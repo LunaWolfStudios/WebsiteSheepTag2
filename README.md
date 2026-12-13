@@ -126,9 +126,9 @@ The [guide pages](https://www.sheeptag2.com/guides) cover farms, sheep, wolves, 
 | Soundtrack | https://store.steampowered.com/app/2151350/Sheep_Tag_2_Original_Soundtrack |
 | Kickstarter | https://www.kickstarter.com/projects/lunawolfstudios/sheep-tag-2 |
 | Discord | https://discord.gg/jNf5RsaZPp |
-| X | https://x.com/sheeptag2 |
+| X | https://x.com/LunaWolfStudios |
 | Bluesky | https://bsky.app/profile/lunawolfstudios.bsky.social |
-| Facebook | https://facebook.com/sheeptag2 |
+| Facebook | https://www.facebook.com/LunaWolfStudio/ |
 | Instagram | https://instagram.com/sheeptag2 |
 | YouTube | https://www.youtube.com/@sheeptag2 |
 | Twitch | https://twitch.tv/directory/game/Sheep%20Tag%202 |

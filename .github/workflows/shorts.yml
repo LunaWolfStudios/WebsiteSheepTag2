@@ -5,7 +5,7 @@ name: Check for new shorts
 
 on:
   schedule:
-    - cron: "33 20 * * *" # shorts go public at 20:00 UTC
+    - cron: "17 20 * * *" # 3:17 PM EST. Shorts go public at 3 PM, and the feed can be cached for 15 minutes
   workflow_dispatch:
 
 permissions:

@@ -114,7 +114,7 @@ The [guide pages](https://www.sheeptag2.com/guides) cover farms, sheep, wolves, 
 
 ## Shorts
 
-The [Shorts page](https://www.sheeptag2.com/shorts) plays every short on the YouTube channel, newest first. Nothing needs to be done here when a short goes public. `.github/workflows/shorts.yml` checks the channel once a day, shortly after shorts usually go public at 20:00 UTC, and redeploys the site when a short was added, renamed or removed. The player also asks YouTube for the channel's Shorts playlist on every visit, which can show a new short sooner, but YouTube only answers for some visitors.
+The [Shorts page](https://www.sheeptag2.com/shorts) plays every short on the YouTube channel, newest first. Nothing needs to be done here when a short goes public. `.github/workflows/shorts.yml` checks the channel once a day, shortly after shorts go public at 3 PM EST, and redeploys the site when a short was added, renamed or removed. The player also asks YouTube for the channel's Shorts playlist on every visit, which can show a new short sooner, but YouTube only answers for some visitors.
 
 GitHub pauses scheduled workflows after 60 days without activity in the repository. The check can be turned back on from the Actions tab, and run by hand there at any time.
 

@@ -5,7 +5,7 @@ name: Check for new shorts
 
 on:
   schedule:
-    - cron: "3,18,33,48 * * * *"
+    - cron: "33 20 * * *" # shorts go public at 20:00 UTC
   workflow_dispatch:
 
 permissions:

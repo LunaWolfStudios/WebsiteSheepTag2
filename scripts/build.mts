@@ -3,6 +3,7 @@
  * - farms.json    : parsed from farms/descriptions.tsv, joined to icons, curated order.
  * - terrains.json : the terrain manifest — metadata read out of every .st2 archive in
  *   terrains/, with previews written to thumbnails and the archives copied into public/.
+ * - shorts.json   : the YouTube Shorts on the channel, newest first. See scripts/shorts.mts.
  */
 import { readFile, writeFile, readdir, stat, mkdir, copyFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -16,6 +17,7 @@ import {
   tilesetName,
   verifyContentHash,
 } from "../src/lib/st2.ts";
+import { loadShorts } from "./shorts.mts";
 
 const ROOT = process.cwd();
 const TSV = path.join(ROOT, "farms", "descriptions.tsv");
@@ -329,8 +331,23 @@ async function copyEasterEgg() {
   console.log("[build] copied history/east.html → public/history/");
 }
 
+/** The list goes to the page's data and to public/, where the next build reads it back. */
+async function buildShorts() {
+  const { shorts } = await loadShorts().catch((e: Error) => {
+    // A deploy must never go out without its shorts, but working offline is fine.
+    if (process.env.CI) throw e;
+    console.warn(`[build] ${e.message}`);
+    return { shorts: [] };
+  });
+  await mkdir(DATA_DIR, { recursive: true });
+  await writeFile(path.join(DATA_DIR, "shorts.json"), JSON.stringify(shorts, null, 2));
+  await writeFile(path.join(PUBLIC_DIR, "shorts.json"), JSON.stringify(shorts));
+  console.log(`[build] shorts.json — ${shorts.length} shorts`);
+}
+
 await buildFarms();
 await buildTerrains();
 await buildPress();
 await copyEasterEgg();
+await buildShorts();
 console.log("[build] done.");

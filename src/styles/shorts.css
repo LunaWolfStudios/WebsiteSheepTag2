@@ -1,0 +1,560 @@
+/* The /shorts page. Unscoped because the player builds most of its markup in the browser. */
+
+.shorts[data-view="player"] .shorts-gallery,
+.shorts[data-view="gallery"] .shorts-player {
+  display: none;
+}
+/* Without scripting there is no player, so the gallery stands in for it. */
+html:not(.js) .shorts .shorts-player {
+  display: none;
+}
+html:not(.js) .shorts .shorts-gallery {
+  display: block;
+}
+/* The player fills the window under the header. A footer below it would let the page scroll. */
+.js body:has(.shorts[data-view="player"]) .site-footer {
+  display: none;
+}
+
+/* Player ------------------------------------------------------------------
+   Sizes come from the player's own box, so the phone, desktop and full screen layouts all
+   follow from it. The video never sits under our own controls. */
+.shorts-player {
+  --rail: 60px;
+  --foot: 84px;
+  --top: 8px;
+  --h: min(100cqh - var(--top) - var(--foot), (100cqw - var(--rail) - 8px) * 16 / 9);
+  --w: calc(var(--h) * 9 / 16);
+  --x: calc((100cqw - var(--rail) - var(--w)) / 2 + 2px);
+  container: shorts / size;
+  position: relative;
+  height: calc(100dvh - var(--st-header-h) - 1px);
+  overflow: hidden;
+  background: #0b0d08;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.shorts:fullscreen .shorts-player {
+  height: 100dvh;
+}
+
+.shorts-backdrop {
+  position: absolute;
+  inset: -60px;
+}
+.shorts-backdrop img {
+  /* Blurred small and then scaled up, which costs a fraction of blurring the whole window. */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10%;
+  height: 10%;
+  object-fit: cover;
+  transform: scale(10);
+  transform-origin: 0 0;
+  filter: blur(4px) saturate(1.2) brightness(0.32);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.shorts-backdrop img.is-shown {
+  opacity: 1;
+}
+
+.shorts-feed {
+  position: absolute;
+  inset: 0;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-width: none;
+  outline: none;
+}
+.shorts-feed::-webkit-scrollbar {
+  display: none;
+}
+.short {
+  position: relative;
+  height: 100cqh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.short-video,
+.short-slot,
+.shorts-frame {
+  position: absolute;
+  top: var(--top);
+  left: var(--x);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.short-video {
+  background: #14170f;
+  box-shadow: var(--st-shadow-lg);
+  cursor: pointer;
+}
+.short-video img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* The slots ride in the feed's own scrolling content, each parked over the short it plays, so a
+   swipe moves the video with the finger. They let every touch through to the feed. Parked by
+   transform, because a layout change mid-swipe makes the browser snap back to where it began. */
+.short-slot {
+  transform: translateY(calc(var(--at, 0) * 100cqh));
+  opacity: 0;
+  pointer-events: none;
+}
+.short-slot.is-live {
+  opacity: 1;
+  transition: opacity 0.16s linear;
+}
+.short-slot iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.short-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.8rem;
+  justify-items: center;
+  padding: 1.5rem;
+  text-align: center;
+  background: rgba(11, 13, 8, 0.86);
+}
+.short-error[hidden] {
+  display: none;
+}
+
+.short-meta {
+  position: absolute;
+  top: calc(var(--top) + var(--h) + 22px);
+  left: var(--x);
+  width: var(--w);
+}
+.short-meta h2 {
+  font-size: 1.05rem;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.short-meta p {
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  color: var(--st-ink-muted);
+}
+
+.shorts-frame {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.shorts-frame > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 0.15s ease, scale 0.15s ease;
+}
+.shorts-paused {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: rgba(8, 10, 6, 0.82);
+  scale: 1.25;
+}
+.is-paused .shorts-paused {
+  opacity: 1;
+  scale: 1;
+}
+.shorts-spinner {
+  width: 46px;
+  height: 46px;
+  border: 4px solid rgba(244, 239, 225, 0.25);
+  border-top-color: var(--st-gold);
+  border-radius: 50%;
+}
+.is-loading .shorts-spinner {
+  opacity: 1;
+  animation: shorts-spin 0.8s linear infinite;
+}
+@keyframes shorts-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.shorts-fast {
+  align-self: start;
+  margin-top: 1rem;
+  padding: 0.3em 0.9em;
+  border-radius: var(--st-radius-pill);
+  background: rgba(8, 10, 6, 0.75);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.is-fast .shorts-fast {
+  opacity: 1;
+}
+
+.shorts-reader {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Sliders: the seek bar under the video and the volume beside its button. */
+.shorts input[type="range"] {
+  --fill: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(to right, var(--st-gold) var(--fill), rgba(244, 239, 225, 0.28) var(--fill)) center / 100% 4px
+    no-repeat;
+  cursor: pointer;
+}
+.shorts input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--st-gold);
+}
+.shorts input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--st-gold);
+}
+.shorts input[type="range"]::-moz-range-track {
+  background: none;
+}
+.shorts-seek {
+  position: absolute;
+  top: calc(var(--top) + var(--h) + 1px);
+  left: var(--x);
+  width: var(--w);
+  touch-action: none;
+  transition: opacity 0.15s ease;
+}
+.is-moving .shorts-seek {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .shorts-seek:not(:hover, :focus-visible, :active)::-webkit-slider-thumb {
+    opacity: 0;
+  }
+  .shorts-seek:not(:hover, :focus-visible, :active)::-moz-range-thumb {
+    opacity: 0;
+  }
+}
+
+.shorts-unmute {
+  position: absolute;
+  top: calc(var(--top) + var(--h) * 0.6);
+  left: calc(var(--x) + var(--w) / 2);
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.6em 1.1em;
+  border: 0;
+  border-radius: var(--st-radius-pill);
+  background: var(--st-ink);
+  color: var(--st-cta-ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  box-shadow: var(--st-shadow);
+  cursor: pointer;
+}
+.shorts-unmute[hidden] {
+  display: none;
+}
+.on-mouse {
+  display: none;
+}
+@media (hover: hover) {
+  .on-mouse {
+    display: inline;
+  }
+  .on-touch {
+    display: none;
+  }
+}
+
+.shorts-rail {
+  position: absolute;
+  bottom: calc(100cqh - var(--top) - var(--h));
+  left: calc(var(--x) + var(--w) + (100cqw - var(--x) - var(--w) - 46px) / 2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.rail-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(43, 51, 31, 0.88);
+  color: var(--st-ink);
+  cursor: pointer;
+  transition: background-color 0.12s ease, scale 0.12s ease;
+}
+.rail-btn:focus-visible {
+  border-radius: 50%;
+}
+.rail-btn[hidden],
+.rail-step {
+  display: none;
+}
+.rail-btn:active {
+  scale: 0.92;
+}
+@media (hover: hover) {
+  .rail-btn:hover {
+    background: var(--st-green-deep);
+    color: var(--st-ink);
+  }
+}
+.rail-sound {
+  position: relative;
+}
+.rail-volume {
+  display: none;
+}
+.ico-off,
+.is-muted .ico-on {
+  display: none;
+}
+.is-muted .ico-off {
+  display: block;
+}
+
+.shorts-toast {
+  position: absolute;
+  bottom: calc(100cqh - var(--top) - var(--h) + 20px);
+  left: calc(var(--x) + var(--w) / 2);
+  translate: -50% 8px;
+  padding: 0.5em 1.1em;
+  border-radius: var(--st-radius-pill);
+  background: var(--st-ink);
+  color: var(--st-cta-ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, translate 0.15s ease;
+}
+.shorts-toast.is-shown {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* Room on both sides, as on a desktop or a phone on its side: the video sits dead centre, with
+   its title to the left of it. */
+@container shorts ((min-width: 860px) or ((min-width: 560px) and (max-height: 460px))) {
+  .shorts-feed,
+  .shorts-frame,
+  .shorts-seek,
+  .shorts-unmute,
+  .shorts-rail,
+  .shorts-toast {
+    --top: 20px;
+    --foot: 34px;
+    --h: min(100cqh - var(--top) - var(--foot), (100cqw - 400px) * 16 / 9);
+    --w: calc(var(--h) * 9 / 16);
+    --x: calc((100cqw - var(--w)) / 2);
+  }
+  .shorts-rail {
+    left: calc(var(--x) + var(--w) + 20px);
+  }
+  .rail-step {
+    display: grid;
+  }
+  .short-meta {
+    top: auto;
+    bottom: calc(100cqh - var(--top) - var(--h));
+    left: max(24px, var(--x) - 24px - 320px);
+    width: min(320px, var(--x) - 48px);
+    text-align: right;
+  }
+  .short-meta h2 {
+    font-size: clamp(1.3rem, 2.2cqw, 1.8rem);
+    white-space: normal;
+  }
+  .short-meta p {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+  }
+}
+@container shorts ((min-width: 860px) or ((min-width: 560px) and (max-height: 460px))) {
+  @media (hover: hover) {
+    .rail-volume {
+      position: absolute;
+      top: 0;
+      left: 100%;
+      display: flex;
+      align-items: center;
+      height: 46px;
+      padding-left: 10px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.15s ease, visibility 0.15s;
+    }
+    .rail-volume input {
+      width: 92px;
+    }
+    .rail-sound:hover .rail-volume,
+    .rail-sound:focus-within .rail-volume {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}
+/* Short windows: smaller buttons, so the rail still fits beside the video. */
+@container shorts (max-height: 460px) {
+  .shorts-unmute {
+    font-size: 0.78rem;
+  }
+  .shorts-rail {
+    gap: 0.3rem;
+  }
+  .rail-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .rail-step {
+    display: none;
+  }
+}
+
+/* Gallery ---------------------------------------------------------------- */
+.shorts-gallery {
+  padding-block: clamp(28px, 5vw, 56px);
+}
+.shorts-gallery-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(1.2rem, 3vw, 2rem);
+}
+.shorts-gallery-head h2 {
+  font-size: clamp(1.9rem, 1.3rem + 2vw, 2.8rem);
+}
+.shorts-gallery-head p {
+  margin-top: 0.4rem;
+  color: var(--st-ink-muted);
+}
+.shorts-gallery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.shorts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 44vw), 1fr));
+  gap: clamp(0.8rem, 2vw, 1.4rem);
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 700px) {
+  .shorts-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+.short-card a {
+  display: block;
+  color: var(--st-ink);
+  text-decoration: none;
+}
+.short-card-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--st-radius);
+  overflow: hidden;
+  background: var(--st-surface);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.15s ease;
+}
+.short-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.3s ease;
+}
+.short-card a:is(:hover, :focus-visible) .short-card-thumb,
+.short-card.is-current .short-card-thumb {
+  outline-color: var(--st-green);
+}
+.short-card a:is(:hover, :focus-visible) img {
+  scale: 1.04;
+}
+.short-card-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--st-cta);
+  color: var(--st-cta-ink);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.short-card a:is(:hover, :focus-visible) .short-card-play {
+  opacity: 1;
+}
+.short-card-new {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0.2em 0.7em;
+  border-radius: var(--st-radius-pill);
+  background: var(--st-gold);
+  color: var(--st-cta-ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.short-card-new[hidden] {
+  display: none;
+}
+.short-card-title {
+  display: block;
+  margin-top: 0.6rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.short-card-date {
+  font-size: 0.85rem;
+  color: var(--st-ink-muted);
+}

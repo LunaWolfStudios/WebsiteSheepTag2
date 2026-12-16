@@ -1,0 +1,145 @@
+---
+/**
+ * Every YouTube Short in a swipeable player, newest first, with a gallery of them all.
+ *
+ * /shorts opens on the newest. Each short also gets its own address, so a shared link opens on
+ * that short and shows its picture. Without JavaScript the page is the gallery, linking to YouTube.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import ShortCard from "../../components/shorts/ShortCard.astro";
+import { SITE } from "../../data/site";
+import { SUBSCRIBE_URL, posterUrl, previewUrl, type Short } from "../../data/youtube";
+import shortsData from "../../data/shorts.json";
+import "../../styles/shorts.css";
+
+export function getStaticPaths() {
+  const ids = (shortsData as Short[]).map((s) => s.id);
+  return [undefined, ...ids].map((id) => ({ params: { id } }));
+}
+
+const shorts = shortsData as Short[];
+const { id } = Astro.params;
+const shared = shorts.find((s) => s.id === id);
+const first = shared ?? shorts[0];
+
+const title = shared ? `${shared.title} — Sheep Tag 2 Shorts` : "Shorts — Sheep Tag 2";
+const description = shared
+  ? `Watch "${shared.title}" and every other short from Sheep Tag 2.`
+  : "Watch every short from Sheep Tag 2, newest first.";
+
+const json = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
+const videoSchema = shared && {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  name: shared.title,
+  description: SITE.description,
+  thumbnailUrl: previewUrl(shared.id),
+  uploadDate: shared.published,
+  embedUrl: `https://www.youtube.com/embed/${shared.id}`,
+};
+---
+
+<BaseLayout title={title} description={description} image={shared && previewUrl(shared.id)}>
+  <Fragment slot="head">
+    <link rel="preconnect" href="https://www.youtube.com" />
+    <link rel="preconnect" href="https://i.ytimg.com" />
+    {first && <link rel="preload" as="image" href={posterUrl(first.id)} />}
+    {videoSchema && <script is:inline type="application/ld+json" set:html={json(videoSchema)} />}
+  </Fragment>
+
+  <div class="shorts" id="shorts" data-view="player" data-start={shared?.id}>
+    <script is:inline>
+      // Before first paint, so a gallery link never flashes the player.
+      if (new URLSearchParams(location.search).get("view") === "gallery")
+        document.getElementById("shorts").dataset.view = "gallery";
+    </script>
+    <h1 class="visually-hidden">Sheep Tag 2 Shorts</h1>
+
+    <section class="shorts-player" id="shorts-player" aria-label="Shorts player">
+      <div class="shorts-backdrop" id="shorts-backdrop" aria-hidden="true"></div>
+      <div class="shorts-feed" id="shorts-feed" tabindex="-1"></div>
+
+      <div class="shorts-frame" id="shorts-frame">
+        <span class="shorts-paused" aria-hidden="true"><Icon name="play" size={38} /></span>
+        <span class="shorts-spinner" aria-hidden="true"></span>
+        <span class="shorts-fast" aria-hidden="true">2x speed</span>
+      </div>
+
+      <input
+        type="range"
+        class="shorts-seek"
+        id="shorts-seek"
+        min="0"
+        max="1000"
+        step="1"
+        value="0"
+        aria-label="Seek"
+      />
+
+      <button type="button" class="shorts-unmute" id="shorts-unmute" hidden>
+        <Icon name="volumeOff" size={18} />
+        <span class="on-touch">Tap for sound</span><span class="on-mouse">Click for sound</span>
+      </button>
+
+      <div class="shorts-rail" role="group" aria-label="Player controls">
+        <button type="button" class="rail-btn rail-step" id="shorts-prev" aria-label="Previous short" title="Previous (↑)">
+          <Icon name="chevronUp" size={26} />
+        </button>
+        <button type="button" class="rail-btn rail-step" id="shorts-next" aria-label="Next short" title="Next (↓)">
+          <Icon name="chevronDown" size={26} />
+        </button>
+        <div class="rail-sound">
+          <button type="button" class="rail-btn" id="shorts-sound" aria-label="Mute" title="Mute (M)">
+            <Icon name="volume" size={22} class="ico-on" />
+            <Icon name="volumeOff" size={22} class="ico-off" />
+          </button>
+          <div class="rail-volume">
+            <input type="range" id="shorts-volume" min="0" max="100" value="100" aria-label="Volume" />
+          </div>
+        </div>
+        <button type="button" class="rail-btn" id="shorts-share" aria-label="Share" title="Share">
+          <Icon name="share" size={22} />
+        </button>
+        <button type="button" class="rail-btn" id="shorts-open-gallery" aria-label="See all shorts" title="See all (G)">
+          <Icon name="grid" size={22} />
+        </button>
+        <a class="rail-btn" id="shorts-youtube" target="_blank" rel="noopener" aria-label="Watch on YouTube" title="Watch on YouTube">
+          <Icon name="youtube" size={22} />
+        </a>
+        <button type="button" class="rail-btn" id="shorts-fullscreen" aria-label="Full screen" title="Full screen (F)" hidden>
+          <Icon name="expand" size={21} />
+        </button>
+      </div>
+
+      <p class="shorts-toast" id="shorts-toast" role="status"></p>
+      <p class="visually-hidden" id="shorts-live" aria-live="polite"></p>
+    </section>
+
+    <section class="wrap shorts-gallery" id="shorts-gallery" aria-labelledby="shorts-gallery-title">
+      <header class="shorts-gallery-head">
+        <div>
+          <h2 id="shorts-gallery-title">Shorts</h2>
+          <p>Every short from our YouTube channel, newest first.</p>
+        </div>
+        <div class="shorts-gallery-actions">
+          <button type="button" class="btn btn--primary btn--sm" id="shorts-play-latest">
+            <Icon name="play" size={18} /> Play Latest
+          </button>
+          <a class="btn btn--secondary btn--sm" href={SUBSCRIBE_URL} target="_blank" rel="noopener">
+            <Icon name="youtube" size={18} /> Subscribe
+          </a>
+        </div>
+      </header>
+      <ul class="shorts-grid" id="shorts-grid">
+        {shorts.map((short) => <ShortCard short={short} />)}
+      </ul>
+      <template id="short-card-template"><ShortCard /></template>
+    </section>
+  </div>
+
+  <script is:inline type="application/json" id="shorts-data" set:html={json(shorts)} />
+  <script>
+    import "../../scripts/shorts-player";
+  </script>
+</BaseLayout>

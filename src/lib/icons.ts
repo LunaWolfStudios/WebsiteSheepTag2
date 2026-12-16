@@ -68,6 +68,10 @@ export const ICONS: Record<string, IconDef> = {
   chevronLeft: { stroke: true, path: "M15 6l-6 6 6 6" },
   chevronRight: { stroke: true, path: "M9 6l6 6-6 6" },
   chevronDown: { stroke: true, path: "M6 9l6 6 6-6" },
+  chevronUp: { stroke: true, path: "M6 15l6-6 6 6" },
+  volume: { stroke: true, path: "M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" },
+  volumeOff: { stroke: true, path: "M11 5 6 9H3v6h3l5 4zM16 9.5l5 5M21 9.5l-5 5" },
+  share: { stroke: true, path: "M14 5l7 6.5-7 6.5v-4C8.5 14 5 15.5 3 19c.5-6 4-10 11-10.5z" },
   expand: {
     stroke: true,
     path: "M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3",

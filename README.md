@@ -43,12 +43,13 @@ The dev server runs at `http://localhost:4321`.
 | `npm run preview` | Serves the contents of `dist/` locally |
 | `npm run check` | Runs the prebuild generator, then `astro check` for type and template diagnostics |
 
-`scripts/build.mts` is the prebuild generator, wired to `predev` and `prebuild` so it always runs first. It performs four steps:
+`scripts/build.mts` is the prebuild generator, wired to `predev` and `prebuild` so it always runs first. It performs five steps:
 
 1. **Farms.** Parses `farms/descriptions.tsv`, joins each row to its icon, and writes `src/data/farms.json`.
 2. **Terrains.** Reads the metadata out of every `.st2` archive in `terrains/`, verifies each content hash, writes `src/data/terrains.json`, extracts previews to `public/terrain-thumbs/`, and copies the archives to `public/terrains/`.
 3. **Press kit.** Assembles the downloadable asset bundles into `public/press/`.
 4. **Easter egg.** Copies `history/east.html` into `public/history/`.
+5. **Shorts.** Reads the YouTube channel's newest shorts, adds the older ones the live site already lists, and writes `src/data/shorts.json` and `public/shorts.json`.
 
 All of its output is generated and gitignored. Delete it and rerun the generator at any time.
 
@@ -59,7 +60,7 @@ All of its output is generated and gitignored. Delete it and rerun the generator
 | `src/pages/` | Route files, including `guides/` for the guide pages |
 | `src/components/` | Astro components |
 | `src/layouts/` | Page layouts |
-| `src/data/` | Site data. `links.ts` is the single source of truth for external URLs; `farms.json` and `terrains.json` are generated |
+| `src/data/` | Site data. `links.ts` is the single source of truth for external URLs; `farms.json`, `terrains.json` and `shorts.json` are generated |
 | `src/lib/` | Helpers, including `st2.ts` for reading and validating `.st2` archives |
 | `src/styles/`, `src/scripts/` | Global CSS and client-side scripts |
 | `terrains/` | Community terrain archives, the source of the Terrains page |
@@ -110,6 +111,12 @@ Requirements for acceptance:
 ## Guides
 
 The [guide pages](https://www.sheeptag2.com/guides) cover farms, sheep, wolves, spells, potions, spirits, upgrades, abilities, resources and stats, day and night, and game modes. Farm entries are generated from `farms/descriptions.tsv`; the rest are authored in `src/pages/guides/`.
+
+## Shorts
+
+The [Shorts page](https://www.sheeptag2.com/shorts) plays every short on the YouTube channel, newest first. Nothing needs to be done here when a short goes public. `.github/workflows/shorts.yml` checks the channel every 15 minutes and redeploys the site when a short was added, renamed or removed. The player also asks YouTube for the channel's Shorts playlist on every visit, which can show a new short sooner, but YouTube only answers for some visitors.
+
+GitHub pauses scheduled workflows after 60 days without activity in the repository. The check can be turned back on from the Actions tab.
 
 ## Deployment
 

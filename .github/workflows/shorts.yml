@@ -1,0 +1,35 @@
+# Redeploys the site when a short has gone public on the YouTube channel, or one was renamed or
+# taken down. Some visitors' players can also read the channel live, but most of the freshness of
+# the page comes from here. GitHub often starts scheduled runs several minutes late.
+name: Check for new shorts
+
+on:
+  schedule:
+    - cron: "3,18,33,48 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # starts the deploy workflow
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Compare YouTube with the live site
+        id: shorts
+        run: npx tsx scripts/shorts.mts
+      - name: Start a deploy
+        if: steps.shorts.outputs.changed == 'true'
+        run: gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

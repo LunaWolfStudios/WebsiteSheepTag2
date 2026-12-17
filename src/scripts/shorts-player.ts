@@ -295,6 +295,7 @@ function onState(slot: Slot, state: number) {
     setPaused(false);
     slot.el.classList.add("is-live");
     foldExitLabel();
+    offerSound();
     requestAnimationFrame(tick);
     primeNeighbours();
   } else if (state === BUFFERING) {
@@ -390,7 +391,20 @@ function setFast(on: boolean) {
 
 /* Sound ------------------------------------------------------------------
    Browsers refuse sound until the visitor has touched the page. The short is tried with sound
-   first, falls back to playing muted, and picks the sound up on the first tap. */
+   first, falls back to playing muted, and picks the sound up on the first tap. Someone who lets
+   the offer of sound pass doesn't want it, so it goes away and the rest of the visit is muted. */
+const SOUND_OFFER_MS = 5000;
+let soundOfferTimer = 0;
+function offerSound() {
+  if (!soundBlocked || muted || soundOfferTimer) return;
+  soundOfferTimer = window.setTimeout(() => {
+    soundOfferTimer = 0;
+    if (!soundBlocked) return;
+    soundBlocked = false;
+    muted = true;
+    applySound();
+  }, SOUND_OFFER_MS);
+}
 
 let muted = recall(MUTED_KEY) === "1";
 let volume = Number(recall(VOLUME_KEY) ?? 100);
@@ -401,7 +415,7 @@ let silenceTimer = 0;
 function applySound() {
   const silent = muted || soundBlocked;
   setFlag("is-muted", silent);
-  unmuteButton.hidden = !soundBlocked || muted;
+  unmuteButton.classList.toggle("is-shown", soundBlocked && !muted);
   soundButton.setAttribute("aria-label", silent ? "Unmute" : "Mute");
   soundButton.title = silent ? "Unmute (M)" : "Mute (M)";
   volumeInput.value = String(silent ? 0 : volume);

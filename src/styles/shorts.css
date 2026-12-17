@@ -321,9 +321,8 @@ html:not(.js) .shorts .shorts-gallery {
 
 .shorts-unmute {
   position: absolute;
-  top: 60%;
-  left: 50%;
-  translate: -50% 0;
+  bottom: 112px;
+  left: 14px;
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
@@ -338,9 +337,13 @@ html:not(.js) .shorts .shorts-gallery {
   white-space: nowrap;
   box-shadow: var(--st-shadow);
   cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s;
 }
-.shorts-unmute[hidden] {
-  display: none;
+.shorts-unmute.is-shown {
+  opacity: 1;
+  visibility: visible;
 }
 .on-mouse {
   display: none;
@@ -524,8 +527,8 @@ html:not(.js) .shorts .shorts-gallery {
   .shorts-unmute {
     position: fixed;
     top: 68px;
+    bottom: auto;
     left: 12px;
-    translate: none;
   }
   .shorts-rail {
     gap: 8px;

@@ -396,9 +396,8 @@ html:not(.js) .shorts .shorts-gallery {
   left: 12px;
   display: inline-flex;
   align-items: center;
-  gap: 0.25em;
   height: 44px;
-  padding: 0 1em 0 0.6em;
+  padding: 0 12px;
   border-radius: var(--st-radius-pill);
   font-family: var(--font-display);
   font-weight: 600;
@@ -406,6 +405,27 @@ html:not(.js) .shorts .shorts-gallery {
 }
 .shorts-exit:focus-visible {
   border-radius: var(--st-radius-pill);
+}
+
+/* Folds down to its arrow once a short has been playing for a moment. */
+.exit-label {
+  max-width: 5em;
+  margin: 0 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.3s ease, margin 0.3s ease, opacity 0.2s ease;
+}
+.is-quiet .shorts-exit:not(:focus-visible) .exit-label {
+  max-width: 0;
+  margin: 0;
+  opacity: 0;
+}
+@media (hover: hover) {
+  .is-quiet .shorts-exit:hover .exit-label {
+    max-width: 5em;
+    margin: 0 4px;
+    opacity: 1;
+  }
 }
 
 .shorts-corner {

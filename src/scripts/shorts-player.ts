@@ -250,7 +250,7 @@ function activate(index: number) {
   active = index;
   userPaused = false;
   setFast(false);
-  setFlag("is-paused", false);
+  setPaused(false);
   lastTime = 0;
   showProgress(0);
   if (atRest) showBackdrop(id);
@@ -292,8 +292,9 @@ function onState(slot: Slot, state: number) {
     window.clearTimeout(silenceTimer);
     setLoading(false);
     userPaused = false;
-    setFlag("is-paused", false);
+    setPaused(false);
     slot.el.classList.add("is-live");
+    foldExitLabel();
     requestAnimationFrame(tick);
     primeNeighbours();
   } else if (state === BUFFERING) {
@@ -303,7 +304,7 @@ function onState(slot: Slot, state: number) {
     window.setTimeout(() => {
       if (slot !== current || slot.player!.getPlayerState() !== PAUSED) return;
       if (!userPaused && performance.now() - unmutedAt < 2000) playMuted();
-      else setFlag("is-paused", true);
+      else setPaused(true);
     }, 250);
   } else if (state === ENDED) {
     advance();
@@ -342,14 +343,32 @@ function advance() {
   else go(following(active));
 }
 
+/* The way out says "View all" when a short opens and while it's paused. Once it has played for a
+   moment only the arrow stays. */
+const QUIET_MS = 3000;
+let quietTimer = 0;
+function showExitLabel() {
+  window.clearTimeout(quietTimer);
+  quietTimer = 0;
+  setFlag("is-quiet", false);
+}
+function foldExitLabel() {
+  if (!quietTimer) quietTimer = window.setTimeout(() => setFlag("is-quiet", true), QUIET_MS);
+}
+
+function setPaused(on: boolean) {
+  setFlag("is-paused", on);
+  if (on) showExitLabel();
+}
+
 function togglePlay() {
   if (!current?.ready) return;
   if (current.player!.getPlayerState() === PLAYING) {
     userPaused = true;
     current.player!.pauseVideo();
-    setFlag("is-paused", true);
+    setPaused(true);
   } else {
-    setFlag("is-paused", false);
+    setPaused(false);
     current.player!.playVideo();
   }
 }
@@ -414,7 +433,7 @@ function watchForSilence() {
       watchForSilence();
     } else {
       setLoading(false);
-      setFlag("is-paused", true);
+      setPaused(true);
     }
   }, 2500);
 }
@@ -816,6 +835,7 @@ function leavePlayer() {
 }
 
 function openPlayer(index: number) {
+  showExitLabel();
   root.dataset.view = "player";
   window.scrollTo(0, 0);
   moved = true;

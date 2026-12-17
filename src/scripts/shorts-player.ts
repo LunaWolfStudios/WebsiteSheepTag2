@@ -119,7 +119,7 @@ let atRest = true;
 
 function renderFeed() {
   feed.querySelectorAll(".short").forEach((el) => el.remove());
-  feed.prepend(
+  $("shorts-pin").after(
     ...shorts.map((short) => {
       const article = document.createElement("article");
       article.className = "short";
@@ -557,7 +557,7 @@ function settle() {
   for (const slot of slots) if (slot !== current) slot.el.classList.remove("is-live");
   if (inGallery() || !shorts[active]) return;
   showBackdrop(shorts[active].id);
-  history.replaceState(null, "", active === 0 ? "/shorts" : pathOf(shorts[active].id));
+  history.replaceState(history.state, "", active === 0 ? "/shorts" : pathOf(shorts[active].id));
   $("shorts-live").textContent = shorts[active].title;
 }
 
@@ -662,8 +662,14 @@ const release = () => {
   setFast(false);
 };
 for (const type of ["pointerup", "pointercancel", "blur"]) window.addEventListener(type, release);
+const mouse = window.matchMedia("(hover: hover)");
 feed.addEventListener("click", (e) => {
-  if (!onVideo(e) || swallowClick) return;
+  if (swallowClick || (e.target as HTMLElement).closest("a, .shorts-pin")) return;
+  if (!onVideo(e)) {
+    // Clicking beside the video closes it, like any picture opened over a page.
+    if (mouse.matches) leavePlayer();
+    return;
+  }
   if (!unblockSound()) togglePlay();
 });
 
@@ -671,7 +677,7 @@ feed.addEventListener("click", (e) => {
 
 $("shorts-prev").addEventListener("click", previous);
 $("shorts-next").addEventListener("click", next);
-$("shorts-open-gallery").addEventListener("click", () => openGallery());
+$("shorts-exit").addEventListener("click", leavePlayer);
 $("shorts-play-latest").addEventListener("click", () => playFromGallery(0));
 
 let toastTimer = 0;
@@ -724,14 +730,12 @@ const KEYS: Record<string, () => void> = {
   k: togglePlay,
   m: () => soundButton.click(),
   f: () => document.fullscreenEnabled && toggleFullscreen(),
-  g: () => openGallery(),
+  g: leavePlayer,
+  Escape: leavePlayer,
 };
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (inGallery()) {
-    if (e.key === "Escape") playFromGallery(active);
-    return;
-  }
+  if (inGallery()) return;
   const target = e.target as HTMLElement;
   // The header's own links and menu keep their keys, and so does the volume slider.
   if (target.closest(".site-header")) return;
@@ -805,6 +809,12 @@ function openGallery(push = true) {
   card?.querySelector("a")?.focus({ preventScroll: true });
 }
 
+/** Back to the gallery it was opened from, or on to the gallery for someone who started here. */
+function leavePlayer() {
+  if (history.state?.fromGallery) history.back();
+  else openGallery();
+}
+
 function openPlayer(index: number) {
   root.dataset.view = "player";
   window.scrollTo(0, 0);
@@ -819,7 +829,7 @@ function openPlayer(index: number) {
 
 function playFromGallery(index: number) {
   if (!shorts[index]) return;
-  history.pushState(null, "", index === 0 ? "/shorts" : pathOf(shorts[index].id));
+  history.pushState({ fromGallery: true }, "", index === 0 ? "/shorts" : pathOf(shorts[index].id));
   openPlayer(index);
 }
 

@@ -8,6 +8,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
 import ShortCard from "../../components/shorts/ShortCard.astro";
+import { LINKS, withUtm } from "../../data/links";
 import { SITE } from "../../data/site";
 import { SUBSCRIBE_URL, posterUrl, previewUrl, type Short } from "../../data/youtube";
 import shortsData from "../../data/shorts.json";
@@ -58,61 +59,67 @@ const videoSchema = shared && {
 
     <section class="shorts-player" id="shorts-player" aria-label="Shorts player">
       <div class="shorts-backdrop" id="shorts-backdrop" aria-hidden="true"></div>
-      <div class="shorts-feed" id="shorts-feed" tabindex="-1"></div>
+      <div class="shorts-feed" id="shorts-feed" tabindex="-1">
+        <div class="shorts-pin" id="shorts-pin">
+          <div class="shorts-ui" id="shorts-ui">
+            <span class="shorts-paused" aria-hidden="true"><Icon name="play" size={38} /></span>
+            <span class="shorts-spinner" aria-hidden="true"></span>
+            <span class="shorts-fast" aria-hidden="true">2x speed</span>
 
-      <div class="shorts-frame" id="shorts-frame">
-        <span class="shorts-paused" aria-hidden="true"><Icon name="play" size={38} /></span>
-        <span class="shorts-spinner" aria-hidden="true"></span>
-        <span class="shorts-fast" aria-hidden="true">2x speed</span>
-      </div>
+            <button type="button" class="shorts-exit" id="shorts-exit" title="All shorts (Esc)">
+              <Icon name="chevronLeft" size={20} /> All shorts
+            </button>
 
-      <input
-        type="range"
-        class="shorts-seek"
-        id="shorts-seek"
-        min="0"
-        max="1000"
-        step="1"
-        value="0"
-        aria-label="Seek"
-      />
+            <div class="shorts-corner">
+              <div class="shorts-sound">
+                <input type="range" id="shorts-volume" min="0" max="100" value="100" aria-label="Volume" />
+                <button type="button" class="round-btn" id="shorts-sound" aria-label="Mute" title="Mute (M)">
+                  <Icon name="volume" size={22} class="ico-on" />
+                  <Icon name="volumeOff" size={22} class="ico-off" />
+                </button>
+              </div>
+              <button type="button" class="round-btn" id="shorts-fullscreen" aria-label="Full screen" title="Full screen (F)" hidden>
+                <Icon name="expand" size={20} />
+              </button>
+            </div>
 
-      <button type="button" class="shorts-unmute" id="shorts-unmute" hidden>
-        <Icon name="volumeOff" size={18} />
-        <span class="on-touch">Tap for sound</span><span class="on-mouse">Click for sound</span>
-      </button>
+            <button type="button" class="shorts-unmute" id="shorts-unmute" hidden>
+              <Icon name="volumeOff" size={18} />
+              <span class="on-touch">Tap for sound</span><span class="on-mouse">Click for sound</span>
+            </button>
 
-      <div class="shorts-rail" role="group" aria-label="Player controls">
-        <button type="button" class="rail-btn rail-step" id="shorts-prev" aria-label="Previous short" title="Previous (↑)">
-          <Icon name="chevronUp" size={26} />
-        </button>
-        <button type="button" class="rail-btn rail-step" id="shorts-next" aria-label="Next short" title="Next (↓)">
-          <Icon name="chevronDown" size={26} />
-        </button>
-        <div class="rail-sound">
-          <button type="button" class="rail-btn" id="shorts-sound" aria-label="Mute" title="Mute (M)">
-            <Icon name="volume" size={22} class="ico-on" />
-            <Icon name="volumeOff" size={22} class="ico-off" />
-          </button>
-          <div class="rail-volume">
-            <input type="range" id="shorts-volume" min="0" max="100" value="100" aria-label="Volume" />
+            <div class="shorts-rail" role="group" aria-label="Player controls">
+              <button type="button" class="round-btn rail-step" id="shorts-prev" aria-label="Previous short" title="Previous (↑)">
+                <Icon name="chevronUp" size={24} />
+              </button>
+              <button type="button" class="round-btn rail-step" id="shorts-next" aria-label="Next short" title="Next (↓)">
+                <Icon name="chevronDown" size={24} />
+              </button>
+              <a class="rail-item rail-wishlist" href={withUtm(LINKS.wishlist, "shorts")} target="_blank" rel="noopener">
+                <span class="round-btn"><Icon name="steam" size={22} /></span> Wishlist
+              </a>
+              <button type="button" class="rail-item" id="shorts-share">
+                <span class="round-btn"><Icon name="share" size={22} /></span> Share
+              </button>
+              <a class="rail-item" id="shorts-youtube" target="_blank" rel="noopener" title="Watch on YouTube">
+                <span class="round-btn"><Icon name="youtube" size={22} /></span> YouTube
+              </a>
+            </div>
+
+            <input
+              type="range"
+              class="shorts-seek"
+              id="shorts-seek"
+              min="0"
+              max="1000"
+              step="1"
+              value="0"
+              aria-label="Seek"
+            />
+            <p class="shorts-toast" id="shorts-toast" role="status"></p>
           </div>
         </div>
-        <button type="button" class="rail-btn" id="shorts-share" aria-label="Share" title="Share">
-          <Icon name="share" size={22} />
-        </button>
-        <button type="button" class="rail-btn" id="shorts-open-gallery" aria-label="See all shorts" title="See all (G)">
-          <Icon name="grid" size={22} />
-        </button>
-        <a class="rail-btn" id="shorts-youtube" target="_blank" rel="noopener" aria-label="Watch on YouTube" title="Watch on YouTube">
-          <Icon name="youtube" size={22} />
-        </a>
-        <button type="button" class="rail-btn" id="shorts-fullscreen" aria-label="Full screen" title="Full screen (F)" hidden>
-          <Icon name="expand" size={21} />
-        </button>
       </div>
-
-      <p class="shorts-toast" id="shorts-toast" role="status"></p>
       <p class="visually-hidden" id="shorts-live" aria-live="polite"></p>
     </section>
 

@@ -63,6 +63,7 @@ export type LinkPlacement =
   | "nav_mobile"
   | "hero"
   | "footer"
+  | "shorts"
   | "presskit";
 
 /**

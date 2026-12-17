@@ -17,15 +17,18 @@ html:not(.js) .shorts .shorts-gallery {
 }
 
 /* Player ------------------------------------------------------------------
-   Sizes come from the player's own box, so the phone, desktop and full screen layouts all
-   follow from it. The video never sits under our own controls. */
+   Sizes come from the player's own box. --w and --h are the picture on screen, and --video is the
+   height the short is drawn at. On a phone the picture may trim up to a tenth of the short to
+   fill the screen, and our controls lie over it. */
 .shorts-player {
-  --rail: 60px;
-  --foot: 84px;
-  --top: 8px;
-  --h: min(100cqh - var(--top) - var(--foot), (100cqw - var(--rail) - 8px) * 16 / 9);
-  --w: calc(var(--h) * 9 / 16);
-  --x: calc((100cqw - var(--rail) - var(--w)) / 2 + 2px);
+  --pad: 16px;
+  --trim: 1;
+  --h: min(100cqh - 2 * var(--pad), 100cqw * 16 / 9 * var(--trim));
+  --w: min(100cqw, var(--h) * 9 / 16 * var(--trim));
+  --x: calc((100cqw - var(--w)) / 2);
+  --y: calc((100cqh - var(--h)) / 2);
+  --video: max(var(--h), var(--w) * 16 / 9);
+  --radius: 16px;
   container: shorts / size;
   position: relative;
   height: calc(100dvh - var(--st-header-h) - 1px);
@@ -36,7 +39,25 @@ html:not(.js) .shorts .shorts-gallery {
   -webkit-touch-callout: none;
 }
 .shorts:fullscreen .shorts-player {
+  --pad: 0px;
+  --radius: 0px;
   height: 100dvh;
+}
+/* Phones, upright or on their side: the header makes way, so the short gets the whole screen. */
+@media (max-width: 699px), (max-height: 523px) {
+  .js body:has(.shorts[data-view="player"]) .site-header {
+    display: none;
+  }
+  .shorts-player {
+    --pad: 0px;
+    --radius: 0px;
+    height: 100dvh;
+  }
+}
+@media (max-width: 699px) and (orientation: portrait) {
+  .shorts-player {
+    --trim: 1.12;
+  }
 }
 
 .shorts-backdrop {
@@ -70,6 +91,7 @@ html:not(.js) .shorts .shorts-gallery {
   overflow-anchor: none;
   scrollbar-width: none;
   outline: none;
+  isolation: isolate;
 }
 .shorts-feed::-webkit-scrollbar {
   display: none;
@@ -82,13 +104,17 @@ html:not(.js) .shorts .shorts-gallery {
 }
 .short-video,
 .short-slot,
-.shorts-frame {
+.short-meta,
+.shorts-ui {
   position: absolute;
-  top: var(--top);
+  top: var(--y);
   left: var(--x);
   width: var(--w);
   height: var(--h);
-  border-radius: 14px;
+  border-radius: var(--radius);
+}
+.short-video,
+.short-slot {
   overflow: hidden;
 }
 .short-video {
@@ -114,10 +140,15 @@ html:not(.js) .shorts .shorts-gallery {
   opacity: 1;
   transition: opacity 0.16s linear;
 }
+/* YouTube pins its own buttons to the corners of its player, where a tap can't reach them because
+   swipes need it. The player is wider than the picture, so they fall outside it. */
 .short-slot iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
+  --spare: 640px;
+  position: absolute;
+  top: calc((var(--h) - var(--video)) / 2);
+  left: calc((var(--w) - var(--video) * 9 / 16) / 2 - var(--spare));
+  width: calc(var(--video) * 9 / 16 + 2 * var(--spare));
+  height: var(--video);
   border: 0;
 }
 .short-error {
@@ -135,33 +166,57 @@ html:not(.js) .shorts .shorts-gallery {
   display: none;
 }
 
+/* Rides with its short and lies over the video, with a shade behind it and the controls. */
 .short-meta {
-  position: absolute;
-  top: calc(var(--top) + var(--h) + 22px);
-  left: var(--x);
-  width: var(--w);
-}
-.short-meta h2 {
-  font-size: 1.05rem;
-  line-height: 1.2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.short-meta p {
-  margin-top: 0.15rem;
-  font-size: 0.85rem;
-  line-height: 1.3;
-  color: var(--st-ink-muted);
-}
-
-.shorts-frame {
-  display: grid;
-  place-items: center;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 84px 30px 16px;
+  background:
+    linear-gradient(to top, rgba(8, 10, 6, 0.72), transparent 150px),
+    linear-gradient(to bottom, rgba(8, 10, 6, 0.5), transparent 96px);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
   pointer-events: none;
 }
-.shorts-frame > * {
-  grid-area: 1 / 1;
+.short-meta h2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+.short-meta p {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  color: rgba(244, 239, 225, 0.85);
+}
+
+/* The controls stay put while the feed scrolls under them. They are inside the feed so that a
+   swipe can start on a button. */
+.shorts-pin {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+}
+/* Every control sits in this box over the picture. Touches between them reach the feed. */
+.shorts-ui {
+  pointer-events: none;
+}
+.shorts-ui :is(button, a, input) {
+  pointer-events: auto;
+}
+.shorts-paused,
+.shorts-spinner,
+.shorts-fast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
   opacity: 0;
   transition: opacity 0.15s ease, scale 0.15s ease;
 }
@@ -195,8 +250,7 @@ html:not(.js) .shorts .shorts-gallery {
   }
 }
 .shorts-fast {
-  align-self: start;
-  margin-top: 1rem;
+  top: 84px;
   padding: 0.3em 0.9em;
   border-radius: var(--st-radius-pill);
   background: rgba(8, 10, 6, 0.75);
@@ -214,7 +268,7 @@ html:not(.js) .shorts .shorts-gallery {
   pointer-events: none;
 }
 
-/* Sliders: the seek bar under the video and the volume beside its button. */
+/* Sliders: the seek bar along the bottom and the volume beside its button. */
 .shorts input[type="range"] {
   --fill: 0%;
   -webkit-appearance: none;
@@ -246,9 +300,10 @@ html:not(.js) .shorts .shorts-gallery {
 }
 .shorts-seek {
   position: absolute;
-  top: calc(var(--top) + var(--h) + 1px);
-  left: var(--x);
-  width: var(--w);
+  right: 12px;
+  bottom: 4px;
+  left: 12px;
+  width: calc(100% - 24px);
   touch-action: none;
   transition: opacity 0.15s ease;
 }
@@ -266,8 +321,8 @@ html:not(.js) .shorts .shorts-gallery {
 
 .shorts-unmute {
   position: absolute;
-  top: calc(var(--top) + var(--h) * 0.6);
-  left: calc(var(--x) + var(--w) / 2);
+  top: 60%;
+  left: 50%;
   translate: -50% 0;
   display: inline-flex;
   align-items: center;
@@ -299,49 +354,174 @@ html:not(.js) .shorts .shorts-gallery {
   }
 }
 
-.shorts-rail {
-  position: absolute;
-  bottom: calc(100cqh - var(--top) - var(--h));
-  left: calc(var(--x) + var(--w) + (100cqw - var(--x) - var(--w) - 46px) / 2);
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-.rail-btn {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  padding: 0;
+.round-btn,
+.shorts-exit {
   border: 0;
-  border-radius: 50%;
-  background: rgba(43, 51, 31, 0.88);
+  background: rgba(8, 10, 6, 0.5);
   color: var(--st-ink);
   cursor: pointer;
   transition: background-color 0.12s ease, scale 0.12s ease;
 }
-.rail-btn:focus-visible {
+.round-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border-radius: 50%;
 }
-.rail-btn[hidden],
-.rail-step {
+.round-btn[hidden] {
   display: none;
 }
-.rail-btn:active {
+.round-btn:focus-visible {
+  border-radius: 50%;
+}
+.round-btn:active,
+.rail-item:active .round-btn,
+.shorts-exit:active {
   scale: 0.92;
 }
 @media (hover: hover) {
-  .rail-btn:hover {
+  .round-btn:hover,
+  .rail-item:hover .round-btn,
+  .shorts-exit:hover {
     background: var(--st-green-deep);
     color: var(--st-ink);
   }
 }
-.rail-sound {
-  position: relative;
+
+.shorts-exit {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  height: 44px;
+  padding: 0 1em 0 0.6em;
+  border-radius: var(--st-radius-pill);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
 }
-.rail-volume {
+.shorts-exit:focus-visible {
+  border-radius: var(--st-radius-pill);
+}
+
+.shorts-corner {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+}
+.shorts-sound {
+  display: flex;
+  align-items: center;
+  border-radius: var(--st-radius-pill);
+}
+/* The slider opens out of its button for a mouse. Phones have volume keys. */
+.shorts-sound input {
   display: none;
 }
+@media (hover: hover) {
+  .shorts-sound input {
+    display: block;
+    width: 0;
+    opacity: 0;
+    transition: width 0.15s ease, opacity 0.15s ease, margin 0.15s ease;
+  }
+  .shorts-sound:is(:hover, :focus-within) {
+    background: rgba(8, 10, 6, 0.5);
+  }
+  .shorts-sound:is(:hover, :focus-within) input {
+    width: 76px;
+    margin: 0 6px 0 16px;
+    opacity: 1;
+  }
+}
+/* Full screen is for a desktop: a phone already gives the short all of its screen. */
+@media (hover: none) {
+  #shorts-fullscreen {
+    display: none;
+  }
+}
+
+.shorts-rail {
+  position: absolute;
+  right: 8px;
+  bottom: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 64px;
+}
+.rail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--st-ink);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-decoration: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+}
+.rail-item:hover {
+  color: var(--st-ink);
+}
+@media (hover: none) {
+  .rail-step {
+    display: none;
+  }
+}
+/* The header carries this button wherever the header shows. */
+.rail-wishlist {
+  display: none;
+}
+.rail-wishlist .round-btn {
+  background: var(--st-gold);
+  color: var(--st-cta-ink);
+}
+@media (max-width: 699px), (max-height: 523px) {
+  .rail-wishlist {
+    display: flex;
+  }
+}
+/* A phone on its side leaves a narrow picture, so the way out moves to the empty side and the
+   labels go. */
+@media (max-height: 523px) and (orientation: landscape) {
+  .shorts-exit {
+    position: fixed;
+  }
+  .shorts-unmute {
+    position: fixed;
+    top: 68px;
+    left: 12px;
+    translate: none;
+  }
+  .shorts-rail {
+    gap: 8px;
+  }
+  .rail-item {
+    font-size: 0;
+    gap: 0;
+  }
+  .rail-step {
+    display: none;
+  }
+  .short-meta h2 {
+    font-size: 0.95rem;
+  }
+}
+
 .ico-off,
 .is-muted .ico-on {
   display: none;
@@ -352,8 +532,8 @@ html:not(.js) .shorts .shorts-gallery {
 
 .shorts-toast {
   position: absolute;
-  bottom: calc(100cqh - var(--top) - var(--h) + 20px);
-  left: calc(var(--x) + var(--w) / 2);
+  bottom: 120px;
+  left: 50%;
   translate: -50% 8px;
   padding: 0.5em 1.1em;
   border-radius: var(--st-radius-pill);
@@ -369,84 +549,6 @@ html:not(.js) .shorts .shorts-gallery {
 .shorts-toast.is-shown {
   opacity: 1;
   translate: -50% 0;
-}
-
-/* Room on both sides, as on a desktop or a phone on its side: the video sits dead centre, with
-   its title to the left of it. */
-@container shorts ((min-width: 860px) or ((min-width: 560px) and (max-height: 460px))) {
-  .shorts-feed,
-  .shorts-frame,
-  .shorts-seek,
-  .shorts-unmute,
-  .shorts-rail,
-  .shorts-toast {
-    --top: 20px;
-    --foot: 34px;
-    --h: min(100cqh - var(--top) - var(--foot), (100cqw - 400px) * 16 / 9);
-    --w: calc(var(--h) * 9 / 16);
-    --x: calc((100cqw - var(--w)) / 2);
-  }
-  .shorts-rail {
-    left: calc(var(--x) + var(--w) + 20px);
-  }
-  .rail-step {
-    display: grid;
-  }
-  .short-meta {
-    top: auto;
-    bottom: calc(100cqh - var(--top) - var(--h));
-    left: max(24px, var(--x) - 24px - 320px);
-    width: min(320px, var(--x) - 48px);
-    text-align: right;
-  }
-  .short-meta h2 {
-    font-size: clamp(1.3rem, 2.2cqw, 1.8rem);
-    white-space: normal;
-  }
-  .short-meta p {
-    margin-top: 0.5rem;
-    font-size: 1rem;
-  }
-}
-@container shorts ((min-width: 860px) or ((min-width: 560px) and (max-height: 460px))) {
-  @media (hover: hover) {
-    .rail-volume {
-      position: absolute;
-      top: 0;
-      left: 100%;
-      display: flex;
-      align-items: center;
-      height: 46px;
-      padding-left: 10px;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.15s ease, visibility 0.15s;
-    }
-    .rail-volume input {
-      width: 92px;
-    }
-    .rail-sound:hover .rail-volume,
-    .rail-sound:focus-within .rail-volume {
-      opacity: 1;
-      visibility: visible;
-    }
-  }
-}
-/* Short windows: smaller buttons, so the rail still fits beside the video. */
-@container shorts (max-height: 460px) {
-  .shorts-unmute {
-    font-size: 0.78rem;
-  }
-  .shorts-rail {
-    gap: 0.3rem;
-  }
-  .rail-btn {
-    width: 34px;
-    height: 34px;
-  }
-  .rail-step {
-    display: none;
-  }
 }
 
 /* Gallery ---------------------------------------------------------------- */

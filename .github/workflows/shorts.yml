@@ -1,5 +1,5 @@
-# Redeploys the site when a short has gone public on the YouTube channel, or one was renamed or
-# taken down. Some visitors' players can also read the channel live, but most of the freshness of
+# Redeploys the site when a short has gone public on the YouTube channel, one was renamed or taken
+# down, or the view counts moved. Some visitors' players can also read the channel live, but most of the freshness of
 # the page comes from here. GitHub often starts scheduled runs several minutes late.
 name: Check for new shorts
 

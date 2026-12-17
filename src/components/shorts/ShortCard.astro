@@ -1,7 +1,7 @@
 ---
 /** One short in the gallery. Also rendered empty into a <template> for shorts newer than the build. */
 import Icon from "../Icon.astro";
-import { cardUrl, shortUrl, type Short } from "../../data/youtube";
+import { cardUrl, shortInfo, shortUrl, type Short } from "../../data/youtube";
 
 interface Props {
   short?: Short;
@@ -21,6 +21,6 @@ const date = short
       <span class="short-card-play" aria-hidden="true"><Icon name="play" size={24} /></span>
     </span>
     <span class="short-card-title">{short?.title}</span>
-    <time class="short-card-date" datetime={short?.published}>{date}</time>
+    <span class="short-card-info">{short && shortInfo(short, date)}</span>
   </a>
 </li>

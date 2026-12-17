@@ -2,8 +2,8 @@
  * The list of YouTube Shorts behind the /shorts page.
  *
  * YouTube's public feed only holds the newest 15, so the list the live site already serves
- * fills in the ones that have dropped off the end of it. Nothing has to be committed when a
- * short goes out.
+ * fills in the ones that have dropped off the end of it, with the views they had at the time.
+ * Nothing has to be committed when a short goes out.
  *
  * Run directly, it only reports whether the live site is missing anything. The "Check for new
  * shorts" workflow uses that to decide whether to deploy.
@@ -47,6 +47,7 @@ function parseFeed(xml: string): Short[] {
       id: field("yt:videoId"),
       title: shortTitle(decodeXml(field("title"))),
       published: new Date(field("published")).toISOString(),
+      views: Number(entry.match(/<media:statistics views="(\d+)"/)?.[1] ?? 0),
     };
   });
 }

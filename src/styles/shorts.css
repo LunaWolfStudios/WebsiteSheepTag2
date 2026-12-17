@@ -554,7 +554,7 @@ html:not(.js) .shorts .shorts-gallery {
   font-weight: 600;
   line-height: 1.3;
 }
-.short-card-date {
+.short-card-info {
   font-size: 0.85rem;
   color: var(--st-ink-muted);
 }

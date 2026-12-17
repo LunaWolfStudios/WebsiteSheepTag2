@@ -13,10 +13,16 @@ export interface Short {
   title: string;
   /** ISO date, empty for a short the page found before the build knew about it. */
   published: string;
+  views?: number;
 }
 
 /** Every upload ends its title with the game's name, which the site has no need to repeat. */
 export const shortTitle = (title: string) => title.replace(/\s*[|\-–—]\s*Sheep Tag 2\s*$/i, "").trim();
+
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+/** The line under a title: the views, when they're known, and the date. */
+export const shortInfo = ({ views }: Short, date: string) =>
+  views ? `${compact.format(views)} ${views === 1 ? "view" : "views"} · ${date}` : date;
 
 export const shortUrl = (id: string) => `https://www.youtube.com/shorts/${id}`;
 

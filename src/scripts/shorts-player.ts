@@ -10,6 +10,7 @@ import {
   SHORTS_PLAYLIST,
   cardUrl,
   posterUrl,
+  shortInfo,
   shortTitle,
   shortUrl,
   type Short,
@@ -140,7 +141,7 @@ function renderFeed() {
       const title = document.createElement("h2");
       title.textContent = short.title;
       const date = document.createElement("p");
-      date.textContent = age(short.published);
+      date.textContent = shortInfo(short, age(short.published));
       meta.append(title, date);
 
       article.append(video, meta);
@@ -779,7 +780,7 @@ function renderGallery() {
         card.querySelector("img")!.src = cardUrl(short.id);
       }
       card.querySelector(".short-card-title")!.textContent = short.title;
-      card.querySelector(".short-card-date")!.textContent = age(short.published);
+      card.querySelector(".short-card-info")!.textContent = shortInfo(short, age(short.published));
       card.querySelector<HTMLElement>(".short-card-new")!.hidden =
         !!short.published && Date.now() - Date.parse(short.published) > NEW_FOR_MS;
       return card;

@@ -72,6 +72,10 @@ const CARD_SIZES = "(max-width: 560px) 100vw, (max-width: 900px) 50vw, 284px";
         ))
       }
     </ul>
+
+    <p class="videos-more" data-reveal style="--reveal-delay: 160ms">
+      <a href="/shorts">Watch our shorts <Icon name="chevronRight" size={18} /></a>
+    </p>
   </div>
 </section>
 
@@ -160,6 +164,26 @@ const CARD_SIZES = "(max-width: 560px) 100vw, (max-width: 900px) 50vw, 284px";
     padding: 0.75rem 0.9rem 0.85rem;
     font-weight: 700;
     line-height: 1.3;
+  }
+  .videos-more {
+    margin-top: clamp(1.2rem, 3vw, 1.8rem);
+    text-align: center;
+  }
+  .videos-more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.1rem;
+    text-decoration: none;
+  }
+  .videos-more a :global(svg) {
+    transition: translate 0.15s ease;
+  }
+  .videos-more a:hover :global(svg) {
+    translate: 3px 0;
   }
   @media (prefers-reduced-motion: reduce) {
     .video-card,
